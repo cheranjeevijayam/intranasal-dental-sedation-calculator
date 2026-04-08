@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intranasal Sedation Calculator</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f8fb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 360px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+h2 { text-align:center; color:#1e5fa8; }
+
+.toggle { display:flex; margin-bottom:15px; }
+.toggle button {
+    flex:1; padding:10px; border:1px solid #1e5fa8;
+    background:white; cursor:pointer;
+}
+.toggle .active { background:#1e5fa8; color:white; }
+
+input {
+    width:100%; padding:10px; margin:8px 0;
+    border-radius:6px; border:1px solid #ccc;
+}
+
+.error {
+    color:red;
+    font-size:12px;
+    display:none;
+}
+
+.btn {
+    width:100%; padding:10px;
+    background:#1e5fa8; color:white;
+    border:none; border-radius:6px;
+    margin-top:10px; cursor:pointer;
+}
+
+.reset { background:#ccc; color:black; }
+
+.result {
+    margin-top:15px;
+    padding:12px;
+    background:#eaf3ff;
+    border-radius:8px;
+}
+
+.highlight {
+    font-size:20px;
+    font-weight:bold;
+    color:#0a3d7a;
+}
+
+.disclaimer {
+    margin-top:12px;
+    font-size:11px;
+    color:#777;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Intranasal Sedation</h2>
+
+<div class="toggle">
+<button id="midBtn" class="active">Midazolam</button>
+<button id="dexBtn">Dexmedetomidine</button>
+</div>
+
+<label id="concLabel">Concentration (X mg / 1 ml)</label>
+<input type="number" id="conc" placeholder="Enter concentration value">
+
+<label>Weight (kg)</label>
+<input type="number" id="wt" placeholder="Enter weight">
+
+<div id="error" class="error"></div>
+
+<button class="btn" onclick="calculate()">Calculate</button>
+<button class="btn reset" onclick="resetForm()">Reset</button>
+
+<div id="output" class="result" style="display:none;"></div>
+
+<div class="disclaimer">
+Educational use only. Confirm clinically before use.
+</div>
+</div>
+
+<script>
+let drug = "midazolam";
+
+document.getElementById("midBtn").onclick = () => {
+    drug = "midazolam";
+    setActive("midBtn","dexBtn");
+    document.getElementById("concLabel").innerText = "Concentration (X mg / 1 ml)";
+};
+
+document.getElementById("dexBtn").onclick = () => {
+    drug = "dex";
+    setActive("dexBtn","midBtn");
+    document.getElementById("concLabel").innerText = "Concentration (X mcg / 1 ml)";
+};
+
+function setActive(a,b){
+    document.getElementById(a).classList.add("active");
+    document.getElementById(b).classList.remove("active");
+}
+
+function calculate(){
+    let conc = parseFloat(document.getElementById("conc").value);
+    let wt = parseFloat(document.getElementById("wt").value);
+    let err = document.getElementById("error");
+
+    err.style.display="none";
+
+    if(!conc || !wt){
+        showError("Enter all values");
+        return;
+    }
+
+    if(wt < 3 || wt > 50){
+        showError("Weight must be 3–50 kg");
+        return;
+    }
+
+    if(conc <= 0){
+        showError("Invalid concentration");
+        return;
+    }
+
+    let dose, unit, maxDose;
+
+    if(drug==="midazolam"){
+        dose = 0.5 * wt;
+        unit = "mg";
+        maxDose = 10;
+    } else {
+        dose = 5 * wt;
+        unit = "mcg";
+        maxDose = 200;
+    }
+
+    if(dose > maxDose){
+        dose = maxDose;
+    }
+
+    let volume = dose / conc;
+    let perNostril = volume / 2;
+
+    document.getElementById("output").style.display="block";
+    document.getElementById("output").innerHTML = `
+        Dose: <b>${dose.toFixed(2)} ${unit}</b><br>
+        <div class="highlight">Total Volume: ${volume.toFixed(2)} ml</div>
+        Per Nostril: ${perNostril.toFixed(2)} ml
+
+        <hr>
+
+        Step 1: Dose = ${drug==="midazolam"?"0.5":"5"} × ${wt}<br>
+        Step 2: Volume = Dose / ${conc}
+
+        <hr>
+
+        Tip: Keep ≤1 ml per nostril for better absorption
+    `;
+}
+
+function showError(msg){
+    let err = document.getElementById("error");
+    err.innerText = msg;
+    err.style.display="block";
+}
+
+function resetForm(){
+    document.getElementById("conc").value="";
+    document.getElementById("wt").value="";
+    document.getElementById("output").style.display="none";
+    document.getElementById("error").style.display="none";
+}
+</script>
+
+</body>
+</html>
